@@ -1,0 +1,130 @@
+# mangohud — Vulkan/OpenGL overlay for FPS, temperatures, CPU/GPU load
+# (upstream: https://github.com/flightlessmango/MangoHud). Fedora repos
+# carry 0.8.3~rc1; this COPR tracks the upstream prereleases.
+#
+# Source0 is upstream's own release "Source" asset: the tag tree with all
+# meson subprojects (imgui, implot, spdlog, Vulkan-Headers, vkroots, ...)
+# vendored, so a single Source0 suffices and the build needs no network.
+# The `~` in Version maps the tag v0.8.5-rc1 to Fedora prerelease sorting
+# (0.8.5~rc1 sorts below the 0.8.5 final but above 0.8.4), the same
+# convention Fedora itself uses for 0.8.3~rc1.
+# Update procedure: bump Version, refresh the sha256 comment, rebuild.
+
+%global tarball_version %%(echo %{version} | tr '~' '-')
+
+Name:           mangohud
+Version:        0.8.5~rc1
+Release:        1%{?dist}
+Summary:        Vulkan and OpenGL overlay for monitoring FPS, temperatures, CPU/GPU load
+
+License:        MIT
+URL:            https://github.com/flightlessmango/MangoHud
+Source0:        %{url}/releases/download/v%{tarball_version}/MangoHud-v%{tarball_version}-Source.tar.xz
+# sha256(Source0) = e578ebff61920e4bb63ef6838d6dee8653399d71a07b409b12213890455f0f37
+
+BuildRequires:  meson >= 1.7.0
+BuildRequires:  ninja-build
+BuildRequires:  gcc-c++
+BuildRequires:  libstdc++-static
+BuildRequires:  pkgconf-pkg-config
+BuildRequires:  python3-mako
+BuildRequires:  git-core
+BuildRequires:  glslang
+# spdlog is bundled (vendored in Source0): 0.8.5 includes
+# spdlog/fmt/bundled/format.h, which system spdlog (external fmt) lacks.
+BuildRequires:  pkgconfig(glfw3)
+BuildRequires:  pkgconfig(xi)
+BuildRequires:  pkgconfig(libdrm)
+BuildRequires:  pkgconfig(gbm)
+BuildRequires:  pkgconfig(dbus-1)
+BuildRequires:  pkgconfig(x11)
+BuildRequires:  pkgconfig(xcb)
+BuildRequires:  pkgconfig(xkbcommon)
+BuildRequires:  pkgconfig(wayland-client)
+BuildRequires:  pkgconfig(wayland-protocols)
+BuildRequires:  pkgconfig(egl)
+BuildRequires:  pkgconfig(gl)
+BuildRequires:  pkgconfig(wayland-egl)
+BuildRequires:  pkgconfig(wayland-egl-backend)
+BuildRequires:  pkgconfig(yaml-cpp)
+BuildRequires:  pkgconfig(libsystemd)
+BuildRequires:  vulkan-loader-devel
+
+Requires:       hicolor-icon-theme
+Requires:       vulkan-loader%{?_isa}
+
+Recommends:     (mangohud(x86-32) if glibc(x86-32))
+
+Suggests:       %{name}-mangoplot
+Suggests:       goverlay
+
+Provides:       bundled(imgui) = 1.91.6
+Provides:       bundled(spdlog) = 1.14.1
+Provides:       bundled(vulkan-headers) = 1.4.346
+
+%description
+A Vulkan and OpenGL overlay for monitoring FPS, temperatures, CPU/GPU load
+and more.
+
+%package        mangoplot
+Summary:        Local visualization "mangoplot" for %{name}
+BuildArch:      noarch
+
+Requires:       %{name} = %{version}-%{release}
+Requires:       python3-matplotlib
+Requires:       python3-numpy
+
+%description    mangoplot
+Local visualization "mangoplot" for %{name}.
+
+%prep
+%autosetup -n MangoHud-v%{tarball_version}
+
+%build
+%meson \
+    -Dmangoapp=true \
+    -Dmangohudctl=true \
+    -Dinclude_doc=true \
+    -Dwith_wayland=enabled \
+    -Dwith_xnvctrl=disabled \
+    -Dtests=disabled
+%meson_build
+
+%install
+%meson_install
+
+# ERROR: ambiguous python shebang
+sed -i "s@#!/usr/bin/env python@#!/usr/bin/python3@" \
+    %{buildroot}%{_bindir}/mangoplot
+
+# dev files of the bundled vkroots subproject are not for system-wide use
+rm -f %{buildroot}%{_includedir}/vkroots.h \
+      %{buildroot}%{_libdir}/pkgconfig/vkroots.pc
+
+%files
+%license LICENSE
+%doc README.md
+%{_bindir}/mangohud
+%{_bindir}/mangohud-next
+%{_bindir}/mangoapp
+%{_bindir}/mangohudctl
+%{_bindir}/mangohud-server
+%{_libdir}/%{name}/
+%{_datadir}/vulkan/implicit_layer.d/*Mango*.json
+%{_datadir}/icons/hicolor/scalable/*/*.svg
+%{_metainfodir}/*.metainfo.xml
+%{_mandir}/man1/mangohud.1*
+%{_mandir}/man1/mangoapp.1*
+%{_docdir}/%{name}/MangoHud.conf.example
+%{_docdir}/%{name}/presets.conf.example
+%{_datadir}/systemd/user/mangohud-server.service
+%{_datadir}/dbus-1/services/io.mangohud.socket.service
+
+%files mangoplot
+%{_bindir}/mangoplot
+
+%changelog
+* Fri Nov 27 2026 Noel Knubel - 0.8.5~rc1-1
+- Initial package for COPR, built from the upstream v0.8.5-rc1 prerelease
+  (Fedora repos carry 0.8.3~rc1). Source0 is the release's own Source
+  asset with all meson subprojects vendored.
