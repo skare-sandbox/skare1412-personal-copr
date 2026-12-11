@@ -24,6 +24,7 @@ officially supported by upstream developers.
 | vksumi | [reakjra/vkSumi](https://github.com/reakjra/vkSumi) | upstream git tag tarball, spec based on upstream's own `packaging/vksumi.spec` | bump version, refresh sha256 comment |
 | scx-scheds-git | [sched-ext/scx](https://github.com/sched-ext/scx) | git snapshot of `main` (commit tarball), cargo workspace build; based on the CachyOS addons COPR spec, fixed for scx 1.1.4+ (needs clang >= 22) | bump `commit`/`commitdate` in the spec |
 | scx-tools-git | [sched-ext/scx-loader](https://github.com/sched-ext/scx-loader) | git snapshot of `main` (commit tarball), cargo build + `xtask install`; based on the CachyOS addons COPR spec | bump `commit`/`commitdate` in the spec |
+| mangohud | [flightlessmango/MangoHud](https://github.com/flightlessmango/MangoHud) | upstream release "Source" asset (`MangoHud-v<ver>-Source.tar.xz`, all meson subprojects vendored), built from source with meson; tracks prereleases (Version uses `~`, e.g. 0.8.5~rc1 for tag v0.8.5-rc1; Fedora ships 0.8.3~rc1) | bump Version, refresh sha256 comment |
 
 ## Notes
 
