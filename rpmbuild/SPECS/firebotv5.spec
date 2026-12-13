@@ -10,14 +10,14 @@
 %global appname firebotv5
 
 Name:           firebotv5
-Version:        5.66.7
+Version:        5.67.0
 Release:        1%{?dist}
 Summary:        Powerful all-in-one bot for Twitch streamers
 
 License:        GPL-3.0-only AND MIT AND BSD-3-Clause
 URL:            https://firebot.app
 Source0:        https://github.com/crowbartools/Firebot/releases/download/v%{version}/firebot-v%{version}-linux-x64.rpm
-# sha256(Source0) = c8dd58f5f632d716f37bb6b60701853b74c08e201c87f089fd9a8ca602cbcc9e
+# sha256(Source0) = 42726c09a8a43d88fa6cbb72ba49448db233a4734db8b358912745ba635f771c
 
 BuildArch:      x86_64
 BuildRequires:  cpio
@@ -109,6 +109,9 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
+* Fri Dec 11 2026 Noel Knubel - 5.67.0-1
+- Bump to upstream Firebot 5.67.0.
+
 * Sun Nov 01 2026 Noel Knubel - 5.66.7-2
 - Rename package to firebotv5 to match upstream's own binary rpm.
 
