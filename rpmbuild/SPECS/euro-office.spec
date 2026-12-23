@@ -18,14 +18,14 @@
 %global __provides_exclude ^lib(Qt6.*|clntsh|mimerapi)\\.so.*$
 
 Name:           euro-office
-Version:        9.3.8
+Version:        9.3.10
 Release:        0%{?dist}
 Summary:        Euro-Office Desktop Editors (community build)
 
 License:        AGPL-3.0-only
 URL:            https://github.com/Euro-Office/DesktopEditors
 Source0:        https://github.com/Euro-Office/DesktopEditors/releases/download/v%{version}/euro-office-euro-office-%{version}-0.x86_64.rpm
-# sha256(Source0) = 1354f91ff0c2b13b414f671d965ddab4e732bbd38860455f85f01e8681463a86
+# sha256(Source0) = 0fa6ef016fef75c528253fee3663fff568f16dcd036f761339866d42e78bf306
 
 BuildArch:      x86_64
 BuildRequires:  cpio
@@ -113,7 +113,9 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
-* Sun Nov 17 2026 Noel Knubel - 9.3.8-0
+* Sun Dec 20 2026 Noel Knubel - 9.3.10-0
+- Updated package
+* Tue Nov 17 2026 Noel Knubel - 9.3.8-0
 - Updated package
 * Sun Oct 25 2026 Noel Knubel - 9.3.6-5
 - Match the official rpm's curated runtime deps: require the

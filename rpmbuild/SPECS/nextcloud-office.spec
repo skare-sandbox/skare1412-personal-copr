@@ -27,14 +27,14 @@
 %global __provides_exclude ^lib(Qt6.*|clntsh|mimerapi)\\.so.*$
 
 Name:           nextcloud-office-nextcloudoffice
-Version:        9.3.8
+Version:        9.3.10
 Release:        0%{?dist}
 Summary:        Nextcloud Office Desktop Editors (production build of the Euro-Office fork)
 
 License:        AGPL-3.0-only
 URL:            https://github.com/nextcloud-releases/Office-DesktopEditors
 Source0:        https://github.com/nextcloud-releases/Office-DesktopEditors/releases/download/v%{version}/nextcloud-office-nextcloudoffice-%{version}-0.x86_64.rpm
-# sha256(Source0) = b2c472f2bd36122e4a6187e2959b6d9ae209a70a502ed3438165c121a4ddddd1
+# sha256(Source0) = dbebde50308fc99435d9dba1ffdb62c928b97dade035ce5ebab50e3b0a0f279b
 
 BuildArch:      x86_64
 BuildRequires:  cpio
@@ -122,7 +122,9 @@ if [ $1 -eq 0 ]; then
 fi
 
 %changelog
-* Sun Nov 17 2026 Noel Knubel - 9.3.8-0
+* Sun Dec 20 2026 Noel Knubel - 9.3.10-0
+- Updated package
+* Tue Nov 17 2026 Noel Knubel - 9.3.8-0
 - Updated package
 * Sun Oct 25 2026 Noel Knubel - 9.3.6-5
 - Match the official rpm's curated runtime deps: require the
