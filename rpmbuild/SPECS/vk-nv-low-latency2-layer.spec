@@ -13,8 +13,8 @@
 # VK_NV_LOW_LATENCY2_ENABLE=1 is set in the environment.
 
 Name:           vk-nv-low-latency2-layer
-Version:        0.1.1
-Release:        2%{?dist}
+Version:        0.2.0
+Release:        1%{?dist}
 Summary:        VK_NV_low_latency2 (NVIDIA Reflex low latency) as an opt-in implicit Vulkan layer
 
 License:        MIT
@@ -56,6 +56,13 @@ VK_NV_LOW_LATENCY2_DEBUG (logging).
 %{_datadir}/vulkan/implicit_layer.d/VkLayer_NV_low_latency2.json
 
 %changelog
+
+* Sat Dec 26 2026 Noel Knubel <skaredogged97@pm.me> - 0.2.0-1
+- Bump version to v0.2.0
+- Fix prep: add -n VK_NV_low_latency2_layer-%{version} because the manually
+  downloaded GitHub tarball's top-level dir uses the repo name, not the RPM
+  name (previous tarballs were built with the make-tarball script)
+
 * Fri Nov 20 2026 Noel Knubel <skaredogged97@pm.me> - 0.1.1-2
 - Fix library_path baked into the layer manifest: pass the relative libdir
   (lib64) to cmake so prefix+libdir resolves to /usr/lib64, not /usr//usr/lib64

@@ -5,22 +5,28 @@
 # Source0 is upstream's own release "Source" asset: the tag tree with all
 # meson subprojects (imgui, implot, spdlog, Vulkan-Headers, vkroots, ...)
 # vendored, so a single Source0 suffices and the build needs no network.
-# The `~` in Version maps the tag v0.8.5-rc1 to Fedora prerelease sorting
-# (0.8.5~rc1 sorts below the 0.8.5 final but above 0.8.4), the same
+# The `~` in Version maps the tag v0.8.5-rc2 to Fedora prerelease sorting
+# (0.8.5~rc2 sorts below the 0.8.5 final but above 0.8.4), the same
 # convention Fedora itself uses for 0.8.3~rc1.
 # Update procedure: bump Version, refresh the sha256 comment, rebuild.
 
 %global tarball_version %%(echo %{version} | tr '~' '-')
+# Upstream tagged v0.8.5-rc2 without bumping the embedded version strings:
+# the Source asset still extracts to MangoHud-v0.8.5-rc1/ and meson.build
+# reports 'v0.8.5-rc1' (asset content verified identical to the rc2 tag),
+# so the built binaries also identify as v0.8.5-rc1. Point %%autosetup at
+# the directory the asset actually contains until upstream re-tags.
+%global src_dir MangoHud-v0.8.5-rc1
 
 Name:           mangohud
-Version:        0.8.5~rc1
+Version:        0.8.5~rc2
 Release:        1%{?dist}
 Summary:        Vulkan and OpenGL overlay for monitoring FPS, temperatures, CPU/GPU load
 
 License:        MIT
 URL:            https://github.com/flightlessmango/MangoHud
 Source0:        %{url}/releases/download/v%{tarball_version}/MangoHud-v%{tarball_version}-Source.tar.xz
-# sha256(Source0) = e578ebff61920e4bb63ef6838d6dee8653399d71a07b409b12213890455f0f37
+# sha256(Source0) = fb499588d1fd1c2f1beaeb364668d91c55348394d101d9c1200a27248db180de
 
 BuildRequires:  meson >= 1.7.0
 BuildRequires:  ninja-build
@@ -58,9 +64,10 @@ Recommends:     (mangohud(x86-32) if glibc(x86-32))
 Suggests:       %{name}-mangoplot
 Suggests:       goverlay
 
-Provides:       bundled(imgui) = 1.91.6
+Provides:       bundled(imgui) = 1.92.5
 Provides:       bundled(spdlog) = 1.14.1
 Provides:       bundled(vulkan-headers) = 1.4.346
+Provides:       bundled(basu) = 0.2.1
 
 %description
 A Vulkan and OpenGL overlay for monitoring FPS, temperatures, CPU/GPU load
@@ -78,7 +85,7 @@ Requires:       python3-numpy
 Local visualization "mangoplot" for %{name}.
 
 %prep
-%autosetup -n MangoHud-v%{tarball_version}
+%autosetup -n %{src_dir}
 
 %build
 %meson \
@@ -124,6 +131,13 @@ rm -f %{buildroot}%{_includedir}/vkroots.h \
 %{_bindir}/mangoplot
 
 %changelog
+* Mon Dec 28 2026 Noel Knubel - 0.8.5~rc2-1
+- Update to the upstream v0.8.5-rc2 prerelease. Upstream tagged rc2
+  without bumping the embedded version strings, so the Source asset
+  still extracts to MangoHud-v0.8.5-rc1/ (%%prep adjusted accordingly)
+  and the built binaries report v0.8.5-rc1. Bundled imgui 1.91.6 ->
+  1.92.5, implot 0.16 -> 0.17; new bundled basu 0.2.1 (mangohud-next
+  IPC).
 * Fri Nov 27 2026 Noel Knubel - 0.8.5~rc1-1
 - Initial package for COPR, built from the upstream v0.8.5-rc1 prerelease
   (Fedora repos carry 0.8.3~rc1). Source0 is the release's own Source

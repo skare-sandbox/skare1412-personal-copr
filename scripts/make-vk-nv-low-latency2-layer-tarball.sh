@@ -9,7 +9,7 @@
 
 set -euo pipefail
 
-VERSION="${1:-0.1.1}"
+VERSION="${1:-0.2.0}"
 REPO_URL="ssh://git@github.com/skare-sandbox/VK_NV_low_latency2_layer.git"
 TARBALL_NAME="vk-nv-low-latency2-layer-${VERSION}.tar.gz"
 SOURCES_DIR="${SOURCES_DIR:-$HOME/rpmbuild/SOURCES}"
