@@ -20,7 +20,7 @@
 
 Name:           mangohud
 Version:        0.8.5~rc2
-Release:        1%{?dist}
+Release:        4%{?dist}
 Summary:        Vulkan and OpenGL overlay for monitoring FPS, temperatures, CPU/GPU load
 
 License:        MIT
@@ -36,6 +36,9 @@ BuildRequires:  pkgconf-pkg-config
 BuildRequires:  python3-mako
 BuildRequires:  git-core
 BuildRequires:  glslang
+# gperf is required by the bundled basu subproject (new in 0.8.5-rc2,
+# used for mangohud-next's IPC) to generate its perfect-hash tables
+BuildRequires:  gperf
 # spdlog is bundled (vendored in Source0): 0.8.5 includes
 # spdlog/fmt/bundled/format.h, which system spdlog (external fmt) lacks.
 BuildRequires:  pkgconfig(glfw3)
@@ -88,13 +91,18 @@ Local visualization "mangoplot" for %{name}.
 %autosetup -n %{src_dir}
 
 %build
+# Fedora's %%meson passes --auto-features=enabled, which turns basu's
+# auto-default 'audit' feature into a hard libaudit requirement; disable
+# it (mangohud-next already does the same for libcap) so the statically
+# linked basu does not pull in audit-libs
 %meson \
     -Dmangoapp=true \
     -Dmangohudctl=true \
     -Dinclude_doc=true \
     -Dwith_wayland=enabled \
     -Dwith_xnvctrl=disabled \
-    -Dtests=disabled
+    -Dtests=disabled \
+    -Dbasu:audit=disabled
 %meson_build
 
 %install
@@ -107,6 +115,16 @@ sed -i "s@#!/usr/bin/env python@#!/usr/bin/python3@" \
 # dev files of the bundled vkroots subproject are not for system-wide use
 rm -f %{buildroot}%{_includedir}/vkroots.h \
       %{buildroot}%{_libdir}/pkgconfig/vkroots.pc
+
+# The bundled basu subproject (new in 0.8.5-rc2, statically linked into
+# mangohud-next) installs its own tool, headers, static lib and pkgconfig
+# file; upstream's basu.wrap references a basu-no-install.patch for this
+# that the vendored Source asset ships unapplied. None of these are for
+# system-wide use, so drop them like the vkroots dev files above.
+rm -rf %{buildroot}%{_includedir}/basu
+rm -f %{buildroot}%{_bindir}/basuctl \
+      %{buildroot}%{_libdir}/libbasu.a \
+      %{buildroot}%{_libdir}/pkgconfig/basu.pc
 
 %files
 %license LICENSE
@@ -131,6 +149,21 @@ rm -f %{buildroot}%{_includedir}/vkroots.h \
 %{_bindir}/mangoplot
 
 %changelog
+* Mon Dec 28 2026 Noel Knubel - 0.8.5~rc2-4
+- Remove the files the bundled basu subproject installs into the
+  buildroot (basuctl, basu headers, libbasu.a, basu.pc); basu is only
+  statically linked into mangohud-next and none of them are for
+  system-wide use. Fixes the 'Installed (but unpackaged) file(s) found'
+  COPR failure
+* Mon Dec 28 2026 Noel Knubel - 0.8.5~rc2-3
+- Disable basu's libaudit support (-Dbasu:audit=disabled): Fedora's
+  %%meson passes --auto-features=enabled, which turned basu's auto
+  'audit' feature into a hard requirement and failed the COPR build
+  with 'Dependency "audit" not found'
+* Mon Dec 28 2026 Noel Knubel - 0.8.5~rc2-2
+- Add missing BuildRequires: gperf, required by the bundled basu
+  subproject (new in rc2, used for mangohud-next's IPC); fixes the
+  COPR build failure "Program 'gperf' not found or not executable"
 * Mon Dec 28 2026 Noel Knubel - 0.8.5~rc2-1
 - Update to the upstream v0.8.5-rc2 prerelease. Upstream tagged rc2
   without bumping the embedded version strings, so the Source asset

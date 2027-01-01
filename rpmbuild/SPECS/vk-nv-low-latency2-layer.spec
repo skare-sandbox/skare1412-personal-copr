@@ -59,9 +59,6 @@ VK_NV_LOW_LATENCY2_DEBUG (logging).
 
 * Sat Dec 26 2026 Noel Knubel <skaredogged97@pm.me> - 0.2.0-1
 - Bump version to v0.2.0
-- Fix prep: add -n VK_NV_low_latency2_layer-%{version} because the manually
-  downloaded GitHub tarball's top-level dir uses the repo name, not the RPM
-  name (previous tarballs were built with the make-tarball script)
 
 * Fri Nov 20 2026 Noel Knubel <skaredogged97@pm.me> - 0.1.1-2
 - Fix library_path baked into the layer manifest: pass the relative libdir
